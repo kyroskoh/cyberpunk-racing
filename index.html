@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk Racing - Neon Speed</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Doto:wght@300;400;500&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Doto', sans-serif;
+            background: #091833;
+            color: #0abdc6;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Cyberpunk Neon Effects */
+        .neon-text {
+            text-shadow: 
+                0 0 5px currentColor,
+                0 0 10px currentColor,
+                0 0 15px currentColor,
+                0 0 20px currentColor;
+        }
+
+        .neon-panel {
+            background: linear-gradient(135deg, rgba(9, 24, 51, 0.9), rgba(19, 62, 124, 0.3));
+            border: 2px solid #0abdc6;
+            box-shadow: 
+                0 0 10px #0abdc6,
+                inset 0 0 10px rgba(10, 189, 198, 0.1);
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .neon-button {
+            background: linear-gradient(45deg, #ea00d9, #711c91);
+            border: 2px solid #ea00d9;
+            color: white;
+            padding: 12px 24px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .neon-button:hover {
+            box-shadow: 
+                0 0 20px #ea00d9,
+                inset 0 0 20px rgba(234, 0, 217, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* HUD Styles */
+        #hud {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .hud-panel {
+            padding: 15px;
+            min-width: 200px;
+        }
+
+        .hud-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            font-weight: 700;
+            color: #ea00d9;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hud-value {
+            font-size: 24px;
+            font-weight: 900;
+            color: #0abdc6;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .hud-speed {
+            font-size: 48px;
+            color: #ea00d9;
+            text-shadow: 
+                0 0 10px currentColor,
+                0 0 20px currentColor;
+        }
+
+        /* Boost Meter */
+        .boost-meter {
+            width: 200px;
+            height: 20px;
+            background: rgba(9, 24, 51, 0.8);
+            border: 2px solid #0abdc6;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .boost-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0abdc6, #ea00d9);
+            width: 0%;
+            transition: width 0.1s ease;
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        .boost-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            text-shadow: 0 0 5px black;
+        }
+
+        /* Controls Panel */
+        #controls {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+
+        .control-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .key {
+            background: rgba(19, 62, 124, 0.8);
+            border: 1px solid #0abdc6;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: 'Orbitron', monospace;
+            font-size: 12px;
+            color: #0abdc6;
+        }
+
+        /* Game Stats */
+        #game-stats {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #0abdc6;
+            opacity: 0.8;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ea00d9;
+        }
+
+        /* Start Screen */
+        #start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #091833, #133e7c);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .title {
+            font-family: 'Orbitron', monospace;
+            font-size: 4rem;
+            font-weight: 900;
+            color: #ea00d9;
+            text-align: center;
+            margin-bottom: 2rem;
+            text-shadow: 
+                0 0 20px #ea00d9,
+                0 0 40px #ea00d9,
+                0 0 60px #ea00d9;
+            animation: glow-pulse 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow-pulse {
+            from { text-shadow: 0 0 20px #ea00d9, 0 0 40px #ea00d9, 0 0 60px #ea00d9; }
+            to { text-shadow: 0 0 30px #ea00d9, 0 0 60px #ea00d9, 0 0 80px #ea00d9; }
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: #0abdc6;
+            text-align: center;
+            margin-bottom: 3rem;
+            text-shadow: 0 0 10px #0abdc6;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Loading Screen */
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #091833;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            color: #0abdc6;
+        }
+
+        .loading-text {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 8px;
+            background: rgba(19, 62, 124, 0.3);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #0abdc6, #ea00d9);
+            width: 0%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2.5rem;
+            }
+            
+            #hud, #controls, #game-stats {
+                transform: scale(0.8);
+            }
+            
+            .hud-panel {
+                min-width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Start Screen -->
+    <div id="start-screen">
+        <h1 class="title">CYBERPUNK<br>NEON SPEED</h1>
+        <p class="subtitle">3D Racing in the Digital Future</p>
+        <div class="menu-buttons">
+            <button class="neon-button" onclick="startGame()">START RACE</button>
+            <button class="neon-button" onclick="showInstructions()">INSTRUCTIONS</button>
+        </div>
+    </div>
+
+    <!-- Instructions Modal -->
+    <div id="instructions" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(9, 24, 51, 0.95); z-index: 2500; align-items: center; justify-content: center;">
+        <div class="neon-panel" style="padding: 40px; max-width: 600px; text-align: center;">
+            <h2 class="hud-title" style="font-size: 2rem; margin-bottom: 30px;">RACE INSTRUCTIONS</h2>
+            <div style="text-align: left; line-height: 1.8;">
+                <p style="margin-bottom: 20px;"><strong>Controls:</strong></p>
+                <p>• <span class="key">W</span> or <span class="key">↑</span> - Accelerate</p>
+                <p>• <span class="key">S</span> or <span class="key">↓</span> - Brake/Reverse</p>
+                <p>• <span class="key">A</span> or <span class="key">←</span> - Turn Left</p>
+                <p>• <span class="key">D</span> or <span class="key">→</span> - Turn Right</p>
+                <p>• <span class="key">SPACE</span> - Handbrake (Drift)</p>
+                <p>• <span class="key">SHIFT</span> - Speed Boost</p>
+                <p>• <span class="key">R</span> - Reset Car</p>
+                <p style="margin-top: 30px;"><strong>Objective:</strong> Complete 3 laps as fast as possible on the cyberpunk racing track. Collect speed boost pickups and avoid collisions with track boundaries.</p>
+            </div>
+            <button class="neon-button" onclick="hideInstructions()" style="margin-top: 30px;">BACK TO MENU</button>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loading" style="display: none;">
+        <div class="loading-text">Initializing Neural Link...</div>
+        <div class="loading-bar">
+            <div class="loading-progress" id="progress"></div>
+        </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud" style="display: none;">
+        <div class="hud-panel neon-panel">
+            <div class="hud-title">SPEED</div>
+            <div class="hud-value hud-speed" id="speed">0</div>
+            <div style="font-size: 14px; color: #0abdc6;">KM/H</div>
+        </div>
+        
+        <div class="hud-panel neon-panel">
+            <div class="hud-title">LAP TIME</div>
+            <div class="hud-value" id="lap-time">00:00.000</div>
+        </div>
+        
+        <div class="hud-panel neon-panel">
+            <div class="hud-title">TOTAL TIME</div>
+            <div class="hud-value" id="total-time">00:00.000</div>
+        </div>
+        
+        <div class="hud-panel neon-panel">
+            <div class="hud-title">LAP</div>
+            <div class="hud-value" id="lap-count">1 / 3</div>
+        </div>
+        
+        <div class="hud-panel neon-panel">
+            <div class="hud-title">CHECKPOINT</div>
+            <div class="hud-value" id="checkpoint-count">0 / 4</div>
+        </div>
+    </div>
+
+    <!-- Game Stats -->
+    <div id="game-stats" style="display: none;">
+        <div class="hud-panel neon-panel">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">FPS</div>
+                    <div class="stat-value" id="fps">60</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">BOOST</div>
+                    <div class="stat-value" id="boost-count">3</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">POSITION</div>
+                    <div class="stat-value">1/1</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">DAMAGE</div>
+                    <div class="stat-value" id="damage">0%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Boost Meter -->
+    <div id="boost-meter-container" style="position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: none;">
+        <div class="hud-title" style="text-align: center; margin-bottom: 10px;">SPEED BOOST</div>
+        <div class="boost-meter">
+            <div class="boost-fill" id="boost-meter"></div>
+            <div class="boost-text" id="boost-text">READY</div>
+        </div>
+    </div>
+
+    <!-- Controls Reference -->
+    <div id="controls" style="display: none;">
+        <div class="hud-panel neon-panel">
+            <div class="hud-title">CONTROLS</div>
+            <div class="control-item">
+                <span class="key">W</span> Accelerate
+            </div>
+            <div class="control-item">
+                <span class="key">S</span> Brake
+            </div>
+            <div class="control-item">
+                <span class="key">A/D</span> Steer
+            </div>
+            <div class="control-item">
+                <span class="key">SPACE</span> Handbrake
+            </div>
+            <div class="control-item">
+                <span class="key">SHIFT</span> Boost
+            </div>
+        </div>
+    </div>
+
+    <!-- Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Three.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.150.0/build/three.min.js"></script>
+
+    <script>
+        // Global game variables
+        let scene, camera, renderer, car, track, particles = [];
+        let gameState = 'start'; // start, loading, playing, paused
+        let keys = {};
+        let isBoosting = false;
+        let boostEnergy = 100;
+        let lapCount = 1;
+        let totalLaps = 3;
+        let lapStartTime = 0;
+        let totalStartTime = 0;
+        let lapTimes = [];
+        let currentLapTime = 0;
+        let gameStartTime = 0;
+        let carPosition = new THREE.Vector3(0, 2, 0); // Will be set properly when track is created
+        let carVelocity = new THREE.Vector3(0, 0, 0);
+        let carRotation = 0;
+        let trackPoints = [];
+        let trackRadius = 50;
+        let checkpoints = [];
+        let currentCheckpoint = 0;
+        let lastTime = 0;
+        let fps = 60;
+        let frameCount = 0;
+        let fpsTime = 0;
+        let buildings = []; // Store buildings for collision detection
+        let isHandbrake = false; // Handbrake state
+        let boostPickups = []; // Store boost pickup rings
+        let checkpointArrow = null; // Arrow pointing to next checkpoint
+
+        // Car physics
+        const carPhysics = {
+            speed: 0,
+            maxSpeed: 120,
+            acceleration: 0.5,
+            deceleration: 0.8,
+            turnSpeed: 0.04, // Balanced steering sensitivity
+            friction: 0.98,
+            handbrakeFriction: 0.85, // Reduced friction when handbrake is active
+            boostSpeed: 180,
+            boostTime: 2000, // milliseconds
+            boostEnergyDrain: 30,
+            boostEnergyRegen: 15
+        };
+
+        // Debug logging
+        function log(message) {
+            console.log('[Cyberpunk Racing]', message);
+        }
+
+        // Check if Three.js is loaded
+        function checkThreeJS() {
+            if (typeof THREE === 'undefined') {
+                throw new Error('Three.js library not loaded. Current type: ' + typeof THREE);
+            }
+            log('Three.js version: ' + THREE.REVISION);
+        }
+
+        // Initialize game
+        async function startGame() {
+            try {
+                log('Starting game...');
+                gameState = 'loading';
+                
+                // Hide start screen and show loading
+                document.getElementById('start-screen').style.display = 'none';
+                const loadingElement = document.getElementById('loading');
+                if (loadingElement) {
+                    loadingElement.style.display = 'flex';
+                } else {
+                    throw new Error('Loading element not found');
+                }
+                
+                // Check Three.js
+                checkThreeJS();
+                
+                // Simulate loading with better error handling
+                let progress = 0;
+                const progressElement = document.getElementById('progress');
+                
+                if (!progressElement) {
+                    throw new Error('Progress element not found');
+                }
+                
+                log('Loading simulation starting...');
+                
+                const progressInterval = setInterval(() => {
+                    try {
+                        progress += Math.random() * 12 + 3;
+                        if (progress > 100) progress = 100;
+                        
+                        progressElement.style.width = progress + '%';
+                        
+                        if (progress >= 100) {
+                            clearInterval(progressInterval);
+                            log('Loading complete, initializing game...');
+                            setTimeout(() => {
+                                try {
+                                    initGame();
+                                } catch (error) {
+                                    log('Game initialization error: ' + error.message);
+                                    console.error('Game initialization error:', error);
+                                    alert('Game initialization failed. Please refresh and try again.');
+                                }
+                            }, 800);
+                        }
+                    } catch (error) {
+                        log('Progress update error: ' + error.message);
+                        clearInterval(progressInterval);
+                    }
+                }, 150);
+                
+            } catch (error) {
+                log('Start game error: ' + error.message);
+                console.error('Start game error:', error);
+                alert('Failed to start game: ' + error.message);
+            }
+        }
+
+        function showInstructions() {
+            document.getElementById('instructions').style.display = 'flex';
+        }
+
+        function hideInstructions() {
+            document.getElementById('instructions').style.display = 'none';
+        }
+
+        function initGame() {
+            try {
+                log('Starting game initialization...');
+                
+                // Check if Three.js is loaded
+                checkThreeJS();
+                
+                // Hide loading screen
+                const loadingElement = document.getElementById('loading');
+                if (loadingElement) {
+                    loadingElement.style.display = 'none';
+                }
+                
+                // Show HUD
+                const hud = document.getElementById('hud');
+                const stats = document.getElementById('game-stats');
+                const controls = document.getElementById('controls');
+                const boostMeter = document.getElementById('boost-meter-container');
+                
+                if (hud) hud.style.display = 'block';
+                if (stats) stats.style.display = 'block';
+                if (controls) controls.style.display = 'block';
+                if (boostMeter) boostMeter.style.display = 'block';
+                
+                // Initialize Three.js
+                initThreeJS();
+                
+                // Initialize game objects
+                createCar();
+                createTrack();
+                createCheckpoints();
+                createBoostPickups();
+                createParticleSystem();
+                createNeonEnvironment();
+                
+                // Set car starting position on track after track is created
+                resetCar();
+                
+                // Initialize checkpoint UI
+                currentCheckpoint = 0;
+                updateCheckpointUI();
+                
+                // Start game loop
+                gameState = 'playing';
+                lapStartTime = Date.now();
+                totalStartTime = Date.now();
+                gameStartTime = Date.now();
+                lastTime = Date.now();
+                
+                // Setup event listeners
+                setupEventListeners();
+                
+                // Start render loop
+                log('Game initialization complete, starting render loop');
+                animate();
+                
+            } catch (error) {
+                log('initGame error: ' + error.message);
+                console.error('initGame error:', error);
+                throw error;
+            }
+        }
+
+        function initThreeJS() {
+            log('Initializing Three.js...');
+            
+            try {
+                // Create scene
+                scene = new THREE.Scene();
+                scene.fog = new THREE.FogExp2(0x091833, 0.015);
+                
+                // Create camera
+                camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                camera.position.set(0, 8, 8);
+                
+                // Create renderer
+                const canvas = document.getElementById('game-canvas');
+                if (!canvas) {
+                    throw new Error('Game canvas not found');
+                }
+                
+                renderer = new THREE.WebGLRenderer({ 
+                    canvas: canvas, 
+                    antialias: true,
+                    powerPreference: "high-performance"
+                });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setClearColor(0x091833);
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                
+                // Add lights
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.3);
+                scene.add(ambientLight);
+                
+                const mainLight = new THREE.DirectionalLight(0x0abdc6, 1);
+                mainLight.position.set(50, 100, 50);
+                mainLight.castShadow = true;
+                mainLight.shadow.mapSize.width = 2048;
+                mainLight.shadow.mapSize.height = 2048;
+                scene.add(mainLight);
+                
+                const neonLight1 = new THREE.PointLight(0xea00d9, 0.8, 30);
+                neonLight1.position.set(0, 10, 0);
+                scene.add(neonLight1);
+                
+                const neonLight2 = new THREE.PointLight(0x0abdc6, 0.6, 25);
+                neonLight2.position.set(20, 8, 20);
+                scene.add(neonLight2);
+                
+                log('Three.js initialization complete');
+            } catch (error) {
+                log('Three.js initialization error: ' + error.message);
+                throw error;
+            }
+        }
+
+        function createCar() {
+            log('Creating car...');
+            
+            const carGroup = new THREE.Group();
+            
+            // Car body
+            const bodyGeometry = new THREE.BoxGeometry(2, 0.8, 4);
+            const bodyMaterial = new THREE.MeshPhongMaterial({
+                color: 0xea00d9,
+                emissive: 0x330011,
+                shininess: 100
+            });
+            const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+            body.castShadow = true;
+            carGroup.add(body);
+            
+            // Car roof
+            const roofGeometry = new THREE.BoxGeometry(1.5, 0.6, 2);
+            const roofMaterial = new THREE.MeshPhongMaterial({
+                color: 0x711c91,
+                emissive: 0x110033
+            });
+            const roof = new THREE.Mesh(roofGeometry, roofMaterial);
+            roof.position.y = 0.7;
+            roof.castShadow = true;
+            carGroup.add(roof);
+            
+            // Wheels
+            const wheelGeometry = new THREE.CylinderGeometry(0.4, 0.4, 0.3);
+            const wheelMaterial = new THREE.MeshPhongMaterial({ color: 0x0a0a0a });
+            
+            const wheelPositions = [
+                [-0.8, -0.4, 1.2],  // Front left
+                [0.8, -0.4, 1.2],   // Front right
+                [-0.8, -0.4, -1.2], // Rear left
+                [0.8, -0.4, -1.2]   // Rear right
+            ];
+            
+            wheelPositions.forEach(pos => {
+                const wheel = new THREE.Mesh(wheelGeometry, wheelMaterial);
+                wheel.position.set(pos[0], pos[1], pos[2]);
+                wheel.rotation.z = Math.PI / 2;
+                wheel.castShadow = true;
+                carGroup.add(wheel);
+            });
+            
+            // Neon accents
+            const accentGeometry = new THREE.BoxGeometry(0.2, 0.1, 4);
+            const accentMaterial = new THREE.MeshPhongMaterial({
+                color: 0x0abdc6,
+                emissive: 0x003344,
+                transparent: true,
+                opacity: 0.8
+            });
+            
+            const leftAccent = new THREE.Mesh(accentGeometry, accentMaterial);
+            leftAccent.position.set(-0.6, 0, 0);
+            carGroup.add(leftAccent);
+            
+            const rightAccent = new THREE.Mesh(accentGeometry, accentMaterial);
+            rightAccent.position.set(0.6, 0, 0);
+            carGroup.add(rightAccent);
+            
+            car = carGroup;
+            scene.add(car);
+        }
+
+        function createTrack() {
+            log('Creating track...');
+            
+            // Generate curved track using Catmull-Rom splines
+            const controlPoints = [];
+            const numPoints = 16;
+            
+            for (let i = 0; i < numPoints; i++) {
+                const angle = (i / numPoints) * Math.PI * 2;
+                const radius = trackRadius + Math.sin(angle * 3) * 15 + Math.cos(angle * 5) * 8;
+                const x = Math.cos(angle) * radius;
+                const z = Math.sin(angle) * radius;
+                const y = Math.sin(angle * 2) * 3; // Elevation variation
+                
+                controlPoints.push(new THREE.Vector3(x, y, z));
+            }
+            
+            // Create smooth curve
+            const curve = new THREE.CatmullRomCurve3(controlPoints);
+            trackPoints = curve.getPoints(100);
+            
+            // Create track mesh
+            const trackWidth = 8;
+            const trackGeometry = new THREE.BufferGeometry();
+            const vertices = [];
+            const indices = [];
+            const normals = [];
+            const uvs = [];
+            
+            for (let i = 0; i < trackPoints.length; i++) {
+                const point = trackPoints[i];
+                const next = trackPoints[(i + 1) % trackPoints.length];
+                const prev = trackPoints[(i - 1 + trackPoints.length) % trackPoints.length];
+                
+                // Calculate tangent and normal
+                const tangent = new THREE.Vector3().subVectors(next, prev).normalize();
+                const normal = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+                
+                // Left and right edges
+                const left = new THREE.Vector3().addVectors(point, normal.clone().multiplyScalar(trackWidth / 2));
+                const right = new THREE.Vector3().addVectors(point, normal.clone().multiplyScalar(-trackWidth / 2));
+                
+                // Add vertices
+                vertices.push(left.x, left.y, left.z);
+                vertices.push(right.x, right.y, right.z);
+                
+                // Add UVs
+                uvs.push(i / trackPoints.length, 0);
+                uvs.push(i / trackPoints.length, 1);
+                
+                // Add normals (up)
+                normals.push(0, 1, 0);
+                normals.push(0, 1, 0);
+            }
+            
+            // Create indices for triangle strips
+            for (let i = 0; i < trackPoints.length; i++) {
+                const next = (i + 1) % trackPoints.length;
+                
+                // Triangle 1
+                indices.push(i * 2, i * 2 + 1, next * 2);
+                // Triangle 2
+                indices.push(next * 2, i * 2 + 1, next * 2 + 1);
+            }
+            
+            trackGeometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            trackGeometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+            trackGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+            trackGeometry.setIndex(indices);
+            
+            // Track material with cyberpunk colors
+            const trackMaterial = new THREE.MeshPhongMaterial({
+                color: 0x133e7c,
+                emissive: 0x061a3a,
+                shininess: 30,
+                side: THREE.DoubleSide
+            });
+            
+            track = new THREE.Mesh(trackGeometry, trackMaterial);
+            track.receiveShadow = true;
+            scene.add(track);
+            
+            // Add neon edge lights
+            createNeonEdges();
+        }
+
+        function createNeonEdges() {
+            // Create glowing edge strips
+            for (let i = 0; i < trackPoints.length; i += 5) {
+                const point = trackPoints[i];
+                const next = trackPoints[(i + 1) % trackPoints.length];
+                
+                const tangent = new THREE.Vector3().subVectors(next, point).normalize();
+                const normal = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+                
+                // Left edge light
+                const leftLight = new THREE.PointLight(0x0abdc6, 0.5, 8);
+                leftLight.position.set(
+                    point.x + normal.x * 4,
+                    point.y + 2,
+                    point.z + normal.z * 4
+                );
+                scene.add(leftLight);
+                
+                // Right edge light
+                const rightLight = new THREE.PointLight(0xea00d9, 0.5, 8);
+                rightLight.position.set(
+                    point.x - normal.x * 4,
+                    point.y + 2,
+                    point.z - normal.z * 4
+                );
+                scene.add(rightLight);
+                
+                // Add decorative cylinders
+                const cylGeometry = new THREE.CylinderGeometry(0.1, 0.1, 3);
+                const cylMaterial = new THREE.MeshPhongMaterial({
+                    color: 0x0abdc6,
+                    emissive: 0x003344,
+                    transparent: true,
+                    opacity: 0.7
+                });
+                
+                const leftCyl = new THREE.Mesh(cylGeometry, cylMaterial);
+                leftCyl.position.set(
+                    point.x + normal.x * 4,
+                    point.y + 1.5,
+                    point.z + normal.z * 4
+                );
+                scene.add(leftCyl);
+                
+                const rightCyl = new THREE.Mesh(cylGeometry, cylMaterial);
+                rightCyl.position.set(
+                    point.x - normal.x * 4,
+                    point.y + 1.5,
+                    point.z - normal.z * 4
+                );
+                rightCyl.material.color.setHex(0xea00d9);
+                rightCyl.material.emissive.setHex(0x330011);
+                scene.add(rightCyl);
+            }
+        }
+
+        function createCheckpoints() {
+            log('Creating checkpoints...');
+            
+            checkpoints = [];
+            const numCheckpoints = 4; // Reduced number for farther spacing
+            
+            for (let i = 0; i < numCheckpoints; i++) {
+                const index = Math.floor((i / numCheckpoints) * trackPoints.length);
+                const point = trackPoints[index];
+                
+                // Create checkpoint group for overhead banner
+                const checkpointGroup = new THREE.Group();
+                
+                // Create overhead banner (horizontal bar)
+                const bannerGeometry = new THREE.BoxGeometry(8, 1, 0.3);
+                const bannerMaterial = new THREE.MeshPhongMaterial({
+                    color: 0x0abdc6,
+                    emissive: 0x003344,
+                    transparent: true,
+                    opacity: 0.9
+                });
+                
+                const banner = new THREE.Mesh(bannerGeometry, bannerMaterial);
+                banner.position.set(0, 0, 0);
+                checkpointGroup.add(banner);
+                
+                // Add vertical supports
+                const supportGeometry = new THREE.BoxGeometry(0.2, 6, 0.2);
+                const supportMaterial = new THREE.MeshPhongMaterial({
+                    color: 0x0abdc6,
+                    emissive: 0x001122,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                
+                const leftSupport = new THREE.Mesh(supportGeometry, supportMaterial);
+                leftSupport.position.set(-4, -3, 0);
+                checkpointGroup.add(leftSupport);
+                
+                const rightSupport = new THREE.Mesh(supportGeometry, supportMaterial);
+                rightSupport.position.set(4, -3, 0);
+                checkpointGroup.add(rightSupport);
+                
+                // Add checkpoint number text (using geometry)
+                const numberGeometry = new THREE.BoxGeometry(1, 0.5, 0.1);
+                const numberMaterial = new THREE.MeshPhongMaterial({
+                    color: 0xea00d9,
+                    emissive: 0x330011,
+                    transparent: true,
+                    opacity: 1
+                });
+                
+                const number = new THREE.Mesh(numberGeometry, numberMaterial);
+                number.position.set(0, 0.2, 0.2);
+                checkpointGroup.add(number);
+                
+                // Position checkpoint overhead
+                checkpointGroup.position.set(point.x, point.y + 5, point.z);
+                
+                // Rotate to face track direction
+                const next = trackPoints[(index + 1) % trackPoints.length];
+                const dx = next.x - point.x;
+                const dz = next.z - point.z;
+                checkpointGroup.rotation.y = Math.atan2(dx, dz);
+                
+                // Add pulsing animation data
+                checkpointGroup.userData = { index: i, pulse: 0 };
+                
+                scene.add(checkpointGroup);
+                checkpoints.push(checkpointGroup);
+            }
+            
+            // Create arrow pointing to next checkpoint
+            createCheckpointArrow();
+        }
+        
+        function createCheckpointArrow() {
+            // Create arrow group
+            const arrowGroup = new THREE.Group();
+            
+            // Arrow shaft (cylinder) - horizontal along Z axis
+            const shaftGeometry = new THREE.CylinderGeometry(0.1, 0.1, 3, 8);
+            const arrowMaterial = new THREE.MeshPhongMaterial({
+                color: 0x0abdc6,
+                emissive: 0x00ffff,
+                transparent: true,
+                opacity: 0.9
+            });
+            
+            const shaft = new THREE.Mesh(shaftGeometry, arrowMaterial);
+            // Rotate cylinder to be horizontal (pointing along Z axis)
+            // Cylinder is vertical by default, rotate around X axis to make it horizontal
+            shaft.rotation.x = Math.PI / 2;
+            shaft.position.set(0, 0, 1.5);
+            arrowGroup.add(shaft);
+            
+            // Arrow head (cone) - pointing forward along Z axis
+            const headGeometry = new THREE.ConeGeometry(0.4, 1, 8);
+            const headMaterial = new THREE.MeshPhongMaterial({
+                color: 0x0abdc6,
+                emissive: 0x00ffff,
+                transparent: true,
+                opacity: 0.9
+            });
+            
+            const head = new THREE.Mesh(headGeometry, headMaterial);
+            // Rotate cone to point along Z axis (forward)
+            // Cone points up (Y+) by default, rotate around X axis to point forward (Z+)
+            head.rotation.x = -Math.PI / 2;
+            head.position.set(0, 0, 3);
+            arrowGroup.add(head);
+            
+            // Add pulsing glow effect at arrow tip
+            const glowGeometry = new THREE.SphereGeometry(0.3, 8, 8);
+            const glowMaterial = new THREE.MeshPhongMaterial({
+                color: 0x0abdc6,
+                emissive: 0x00ffff,
+                transparent: true,
+                opacity: 0.5
+            });
+            
+            const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+            glow.position.set(0, 0, 3.5);
+            arrowGroup.add(glow);
+            
+            arrowGroup.userData = { pulse: 0 };
+            checkpointArrow = arrowGroup;
+            scene.add(checkpointArrow);
+        }
+        
+        function createBoostPickups() {
+            log('Creating boost pickups...');
+            
+            boostPickups = [];
+            const numPickups = 12;
+            
+            for (let i = 0; i < numPickups; i++) {
+                // Place pickups at different positions along the track
+                const index = Math.floor((i / numPickups) * trackPoints.length);
+                const point = trackPoints[index];
+                
+                // Create boost pickup group
+                const boostGroup = new THREE.Group();
+                
+                // Create boost ring (in the middle of the road)
+                const ringGeometry = new THREE.TorusGeometry(3, 0.3, 16, 32);
+                const ringMaterial = new THREE.MeshPhongMaterial({
+                    color: 0xea00d9,
+                    emissive: 0x330011,
+                    transparent: true,
+                    opacity: 0.9
+                });
+                
+                const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+                ring.rotation.x = Math.PI / 2;
+                boostGroup.add(ring);
+                
+                // Add inner glow effect
+                const innerRingGeometry = new THREE.TorusGeometry(2, 0.2, 16, 32);
+                const innerRingMaterial = new THREE.MeshPhongMaterial({
+                    color: 0x0abdc6,
+                    emissive: 0x003344,
+                    transparent: true,
+                    opacity: 0.6
+                });
+                
+                const innerRing = new THREE.Mesh(innerRingGeometry, innerRingMaterial);
+                innerRing.rotation.x = Math.PI / 2;
+                innerRing.position.y = 0.1;
+                boostGroup.add(innerRing);
+                
+                // Add sparkle particles (small spheres)
+                for (let j = 0; j < 8; j++) {
+                    const sparkleGeometry = new THREE.SphereGeometry(0.15, 8, 8);
+                    const sparkleMaterial = new THREE.MeshPhongMaterial({
+                        color: 0x0abdc6,
+                        emissive: 0x00ffff,
+                        transparent: true,
+                        opacity: 0.8
+                    });
+                    
+                    const sparkle = new THREE.Mesh(sparkleGeometry, sparkleMaterial);
+                    const angle = (j / 8) * Math.PI * 2;
+                    sparkle.position.set(
+                        Math.cos(angle) * 2.5,
+                        Math.sin(angle * 2) * 0.3,
+                        Math.sin(angle) * 2.5
+                    );
+                    boostGroup.add(sparkle);
+                }
+                
+                // Position in the middle of the road (no offset)
+                boostGroup.position.set(point.x, point.y + 2, point.z);
+                
+                // Add rotation animation data
+                ring.userData = { 
+                    index: i, 
+                    rotation: 0,
+                    collected: false,
+                    pulse: Math.random() * Math.PI * 2,
+                    respawnTime: 0
+                };
+                
+                scene.add(boostGroup);
+                boostPickups.push({
+                    mesh: boostGroup,
+                    ring: ring, // Keep reference to ring for rotation
+                    position: new THREE.Vector3(point.x, point.y + 2, point.z),
+                    originalPosition: new THREE.Vector3(point.x, point.y + 2, point.z)
+                });
+            }
+        }
+
+        function createParticleSystem() {
+            log('Creating particle system...');
+            
+            // Speed boost particles
+            for (let i = 0; i < 50; i++) {
+                const geometry = new THREE.SphereGeometry(0.1, 4, 4);
+                const material = new THREE.MeshBasicMaterial({
+                    color: 0x0abdc6,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                
+                const particle = new THREE.Mesh(geometry, material);
+                particle.visible = false;
+                scene.add(particle);
+                particles.push(particle);
+            }
+        }
+
+        function createNeonEnvironment() {
+            log('Creating neon environment...');
+            
+            // Create cyberpunk cityscape
+            const cityGroup = new THREE.Group();
+            
+            // Sky dome
+            const skyGeometry = new THREE.SphereGeometry(200, 16, 16);
+            const skyMaterial = new THREE.MeshBasicMaterial({
+                color: 0x091833,
+                side: THREE.BackSide,
+                fog: false
+            });
+            const sky = new THREE.Mesh(skyGeometry, skyMaterial);
+            cityGroup.add(sky);
+            
+            // Floating buildings
+            buildings = []; // Reset buildings array
+            for (let i = 0; i < 20; i++) {
+                const angle = (i / 20) * Math.PI * 2;
+                const distance = 80 + Math.random() * 40;
+                const x = Math.cos(angle) * distance;
+                const z = Math.sin(angle) * distance;
+                const height = 10 + Math.random() * 20;
+                const width = 3 + Math.random() * 4;
+                const depth = 3 + Math.random() * 4;
+                
+                const buildingGeometry = new THREE.BoxGeometry(width, height, depth);
+                
+                const buildingMaterial = new THREE.MeshPhongMaterial({
+                    color: 0x133e7c,
+                    emissive: 0x061a3a,
+                    transparent: true,
+                    opacity: 0.6
+                });
+                
+                const building = new THREE.Mesh(buildingGeometry, buildingMaterial);
+                building.position.set(x, height / 2, z);
+                building.castShadow = true;
+                cityGroup.add(building);
+                
+                // Store building data for collision detection
+                buildings.push({
+                    mesh: building,
+                    position: new THREE.Vector3(x, height / 2, z),
+                    size: new THREE.Vector3(width, height, depth),
+                    isCollapsing: false,
+                    collapseProgress: 0,
+                    originalHeight: height,
+                    originalY: height / 2,
+                    lights: []
+                });
+                
+                // Add neon lights to buildings
+                for (let j = 0; j < 3; j++) {
+                    const light = new THREE.PointLight(
+                        Math.random() > 0.5 ? 0xea00d9 : 0x0abdc6,
+                        0.3,
+                        8
+                    );
+                    light.position.set(
+                        x + (Math.random() - 0.5) * 4,
+                        j * height / 3,
+                        z + (Math.random() - 0.5) * 4
+                    );
+                    cityGroup.add(light);
+                    buildings[buildings.length - 1].lights.push(light);
+                }
+            }
+            
+            scene.add(cityGroup);
+        }
+
+        function setupEventListeners() {
+            log('Setting up event listeners...');
+            
+            // Keyboard events
+            document.addEventListener('keydown', (e) => {
+                keys[e.code] = true;
+                
+                if (e.code === 'KeyR') {
+                    resetCar();
+                }
+            });
+            
+            document.addEventListener('keyup', (e) => {
+                keys[e.code] = false;
+            });
+            
+            // Resize event
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        // Helper function to get track elevation at a given position
+        function getTrackElevation(x, z) {
+            if (trackPoints.length === 0) return 2;
+            
+            let closestPoint = trackPoints[0];
+            let closestIndex = 0;
+            let minDistance = Infinity;
+            
+            // Find closest track point
+            for (let i = 0; i < trackPoints.length; i++) {
+                const point = trackPoints[i];
+                const dx = point.x - x;
+                const dz = point.z - z;
+                const distance = Math.sqrt(dx * dx + dz * dz);
+                
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    closestPoint = point;
+                    closestIndex = i;
+                }
+            }
+            
+            // Interpolate between closest point and next point for smoother elevation
+            const nextIndex = (closestIndex + 1) % trackPoints.length;
+            const nextPoint = trackPoints[nextIndex];
+            
+            // Calculate distance to both points
+            const dist1 = Math.sqrt(
+                Math.pow(closestPoint.x - x, 2) + Math.pow(closestPoint.z - z, 2)
+            );
+            const dist2 = Math.sqrt(
+                Math.pow(nextPoint.x - x, 2) + Math.pow(nextPoint.z - z, 2)
+            );
+            const totalDist = dist1 + dist2;
+            
+            if (totalDist < 0.001) return closestPoint.y + 1; // Car height offset
+            
+            // Interpolate elevation
+            const t = dist1 / totalDist;
+            return (closestPoint.y * (1 - t) + nextPoint.y * t) + 1; // +1 for car height
+        }
+        
+        // Helper function to check if car is on track
+        function isOnTrack(x, z) {
+            if (trackPoints.length === 0) return true;
+            
+            const trackWidth = 8;
+            let minDistance = Infinity;
+            let closestIndex = 0;
+            
+            // Find closest track point
+            for (let i = 0; i < trackPoints.length; i++) {
+                const point = trackPoints[i];
+                const dx = point.x - x;
+                const dz = point.z - z;
+                const distance = Math.sqrt(dx * dx + dz * dz);
+                
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    closestIndex = i;
+                }
+            }
+            
+            // Calculate perpendicular distance to track segment
+            const closestPoint = trackPoints[closestIndex];
+            const nextIndex = (closestIndex + 1) % trackPoints.length;
+            const nextPoint = trackPoints[nextIndex];
+            
+            // Vector along track segment
+            const segmentVec = new THREE.Vector3(
+                nextPoint.x - closestPoint.x,
+                0,
+                nextPoint.z - closestPoint.z
+            );
+            
+            // Vector from closest point to car
+            const toCarVec = new THREE.Vector3(
+                x - closestPoint.x,
+                0,
+                z - closestPoint.z
+            );
+            
+            // Project toCarVec onto segmentVec to find position along segment
+            const segmentLength = segmentVec.length();
+            if (segmentLength < 0.001) {
+                // Degenerate segment, just check distance
+                return minDistance <= trackWidth / 2 + 20; // Large buffer
+            }
+            
+            const t = toCarVec.dot(segmentVec) / (segmentLength * segmentLength);
+            
+            // Clamp t to [0, 1] to stay within segment
+            const clampedT = Math.max(0, Math.min(1, t));
+            
+            // Point on track segment closest to car
+            const pointOnTrack = new THREE.Vector3(
+                closestPoint.x + segmentVec.x * clampedT,
+                0,
+                closestPoint.z + segmentVec.z * clampedT
+            );
+            
+            // Perpendicular distance from car to track
+            const perpendicularDist = Math.sqrt(
+                Math.pow(x - pointOnTrack.x, 2) + Math.pow(z - pointOnTrack.z, 2)
+            );
+            
+            // Check if within track width (with very generous tolerance - allows going far off track)
+            return perpendicularDist <= trackWidth / 2 + 20; // +20 for very large buffer, allows hitting buildings
+        }
+        
+        function resetCar() {
+            // Reset to starting position on the track
+            if (trackPoints.length > 0) {
+                const startPoint = trackPoints[0];
+                carPosition.set(startPoint.x, startPoint.y + 1, startPoint.z);
+                
+                // Calculate initial rotation to face down the track
+                if (trackPoints.length > 1) {
+                    const nextPoint = trackPoints[1];
+                    const dx = nextPoint.x - startPoint.x;
+                    const dz = nextPoint.z - startPoint.z;
+                    carRotation = Math.atan2(dx, dz);
+                } else {
+                    carRotation = Math.PI;
+                }
+            } else {
+                carPosition.set(0, 2, trackRadius);
+                carRotation = Math.PI;
+            }
+            
+            carVelocity.set(0, 0, 0);
+            carPhysics.speed = 0;
+        }
+
+        function updateCarPhysics(deltaTime) {
+            // Handle input
+            const forward = new THREE.Vector3(
+                Math.sin(carRotation),
+                0,
+                Math.cos(carRotation)
+            );
+            
+            // Acceleration and braking
+            if (keys['KeyW'] || keys['ArrowUp']) {
+                if (carPhysics.speed < carPhysics.maxSpeed) {
+                    carPhysics.speed += carPhysics.acceleration;
+                }
+            } else if (keys['KeyS'] || keys['ArrowDown']) {
+                // Braking logic: brake to near stop before reversing
+                if (carPhysics.speed > 0.5) {
+                    // Braking forward - apply strong brake until near stop
+                    carPhysics.speed -= carPhysics.deceleration * 1.5; // Stronger braking
+                    // Don't allow going negative - stop at zero
+                    if (carPhysics.speed < 0) {
+                        carPhysics.speed = 0;
+                    }
+                } else if (carPhysics.speed > 0 && carPhysics.speed <= 0.5) {
+                    // Very slow forward speed - brake to complete stop
+                    carPhysics.speed -= carPhysics.deceleration * 2;
+                    if (carPhysics.speed < 0) {
+                        carPhysics.speed = 0;
+                    }
+                } else if (Math.abs(carPhysics.speed) < 0.1) {
+                    // Fully stopped - can now reverse
+                    carPhysics.speed -= carPhysics.acceleration * 0.5; // Start reversing slowly
+                    if (carPhysics.speed < -carPhysics.maxSpeed * 0.5) {
+                        carPhysics.speed = -carPhysics.maxSpeed * 0.5;
+                    }
+                } else if (carPhysics.speed < 0) {
+                    // Already reversing - continue reverse
+                    carPhysics.speed -= carPhysics.acceleration * 0.5;
+                    if (carPhysics.speed < -carPhysics.maxSpeed * 0.5) {
+                        carPhysics.speed = -carPhysics.maxSpeed * 0.5;
+                    }
+                }
+            } else {
+                // Natural deceleration (affected by handbrake)
+                const currentFriction = isHandbrake ? carPhysics.handbrakeFriction : carPhysics.friction;
+                carPhysics.speed *= currentFriction;
+                if (Math.abs(carPhysics.speed) < 0.1) {
+                    carPhysics.speed = 0;
+                }
+            }
+            
+            // Boost
+            if ((keys['ShiftLeft'] || keys['ShiftRight']) && boostEnergy > 0 && !isBoosting) {
+                isBoosting = true;
+                boostEnergy = Math.max(0, boostEnergy - carPhysics.boostEnergyDrain);
+                carPhysics.speed = Math.min(carPhysics.speed, carPhysics.boostSpeed);
+                
+                // Visual effects
+                activateBoostEffects();
+                
+                setTimeout(() => {
+                    isBoosting = false;
+                }, carPhysics.boostTime);
+            }
+            
+            // Handbrake (Spacebar) - reduces friction for drifting
+            isHandbrake = keys['Space'];
+            
+            // Regen boost energy
+            if (!isBoosting && boostEnergy < 100) {
+                boostEnergy = Math.min(100, boostEnergy + carPhysics.boostEnergyRegen * deltaTime);
+            }
+            
+            // Steering - responsive at all speeds but controlled
+            // Handbrake increases steering responsiveness for drifting
+            const steeringMultiplier = isHandbrake ? 1.5 : 1.0;
+            const minSteeringMultiplier = 0.2; // Minimum steering even at low speeds
+            const speedMultiplier = Math.max(minSteeringMultiplier, Math.abs(carPhysics.speed) / 80);
+            const steeringAmount = carPhysics.turnSpeed * speedMultiplier * steeringMultiplier;
+            
+            if (keys['KeyA'] || keys['ArrowLeft']) {
+                carRotation += steeringAmount;
+            }
+            if (keys['KeyD'] || keys['ArrowRight']) {
+                carRotation -= steeringAmount;
+            }
+            
+            // Check boost pickup collisions
+            checkBoostPickups();
+            
+            // Apply velocity
+            carVelocity.copy(forward).multiplyScalar(carPhysics.speed * deltaTime);
+            carPosition.add(carVelocity);
+            
+            // Update car Y position to follow track elevation
+            const trackElevation = getTrackElevation(carPosition.x, carPosition.z);
+            carPosition.y = trackElevation;
+            
+            // Check track boundaries and collision (only apply when significantly off-track)
+            if (!isOnTrack(carPosition.x, carPosition.z)) {
+                // Car is off track - find closest point on track
+                let closestPoint = trackPoints[0];
+                let closestIndex = 0;
+                let minDistance = Infinity;
+                
+                for (let i = 0; i < trackPoints.length; i++) {
+                    const point = trackPoints[i];
+                    const dx = point.x - carPosition.x;
+                    const dz = point.z - carPosition.z;
+                    const distance = Math.sqrt(dx * dx + dz * dz);
+                    
+                    if (distance < minDistance) {
+                        minDistance = distance;
+                        closestPoint = point;
+                        closestIndex = i;
+                    }
+                }
+                
+                // Calculate perpendicular push direction
+                const nextIndex = (closestIndex + 1) % trackPoints.length;
+                const nextPoint = trackPoints[nextIndex];
+                
+                // Vector along track segment
+                const segmentVec = new THREE.Vector3(
+                    nextPoint.x - closestPoint.x,
+                    0,
+                    nextPoint.z - closestPoint.z
+                );
+                
+                // Vector from closest point to car
+                const toCarVec = new THREE.Vector3(
+                    carPosition.x - closestPoint.x,
+                    0,
+                    carPosition.z - closestPoint.z
+                );
+                
+                // Project to find point on track
+                const segmentLength = segmentVec.length();
+                if (segmentLength > 0.001) {
+                    const t = Math.max(0, Math.min(1, toCarVec.dot(segmentVec) / (segmentLength * segmentLength)));
+                    const pointOnTrack = new THREE.Vector3(
+                        closestPoint.x + segmentVec.x * t,
+                        0,
+                        closestPoint.z + segmentVec.z * t
+                    );
+                    
+                    // Direction from car to track (perpendicular)
+                    const direction = new THREE.Vector3(
+                        pointOnTrack.x - carPosition.x,
+                        0,
+                        pointOnTrack.z - carPosition.z
+                    );
+                    
+                    const dist = direction.length();
+                    if (dist > 0.001) {
+                        direction.normalize();
+                        
+                        // Only apply penalty and push if very far off-track (allows hitting buildings)
+                        const trackWidth = 8;
+                        const offTrackAmount = dist - (trackWidth / 2);
+                        
+                        if (offTrackAmount > 15) { // Only if more than 15 units off-track - allows hitting buildings
+                            carPhysics.speed *= 0.9; // Very gentle penalty
+                            
+                            // Very gentle push back - only when extremely off track
+                            const pushForce = Math.min((offTrackAmount - 15) * 0.5, 2) * deltaTime;
+                            carPosition.add(direction.multiplyScalar(pushForce));
+                        }
+                    }
+                }
+                
+                // Update elevation after pushing back
+                carPosition.y = getTrackElevation(carPosition.x, carPosition.z);
+            }
+            
+            // Check building collisions
+            checkBuildingCollisions();
+        }
+        
+        // Check collision with boost pickups
+        function checkBoostPickups() {
+            for (let i = 0; i < boostPickups.length; i++) {
+                const pickup = boostPickups[i];
+                
+                if (pickup.ring.userData.collected) continue; // Skip if already collected
+                
+                // Calculate distance from car to pickup
+                const dx = carPosition.x - pickup.mesh.position.x;
+                const dy = carPosition.y - pickup.mesh.position.y;
+                const dz = carPosition.z - pickup.mesh.position.z;
+                const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                
+                // Check if car is within pickup radius
+                if (distance < 4) {
+                    // Collect pickup - restore boost energy
+                    boostEnergy = Math.min(100, boostEnergy + 50); // Add 50% boost energy
+                    pickup.ring.userData.collected = true;
+                    pickup.ring.userData.respawnTime = Date.now() + 10000; // Respawn after 10 seconds
+                    pickup.mesh.visible = false;
+                    
+                    log('Boost pickup collected!');
+                }
+            }
+        }
+        
+        // Update boost pickup animations
+        function updateBoostPickups(deltaTime) {
+            const currentTime = Date.now();
+            
+            for (let i = 0; i < boostPickups.length; i++) {
+                const pickup = boostPickups[i];
+                
+                // Check if pickup should respawn
+                if (pickup.ring.userData.collected && currentTime >= pickup.ring.userData.respawnTime) {
+                    // Respawn the pickup
+                    pickup.ring.userData.collected = false;
+                    pickup.mesh.visible = true;
+                    pickup.mesh.position.copy(pickup.originalPosition);
+                    pickup.mesh.scale.set(1, 1, 1);
+                    pickup.ring.userData.rotation = 0;
+                    log('Boost pickup respawned!');
+                }
+                
+                if (pickup.ring.userData.collected) continue;
+                
+                // Rotate pickup ring
+                pickup.ring.userData.rotation += deltaTime * 2;
+                pickup.ring.rotation.z = pickup.ring.userData.rotation;
+                
+                // Rotate inner ring in opposite direction
+                if (pickup.mesh.children[1]) {
+                    pickup.mesh.children[1].rotation.z = -pickup.ring.userData.rotation * 0.7;
+                }
+                
+                // Pulse animation
+                pickup.ring.userData.pulse += deltaTime * 3;
+                const scale = 1 + Math.sin(pickup.ring.userData.pulse) * 0.2;
+                pickup.mesh.scale.set(scale, scale, scale);
+                
+                // Float animation
+                pickup.mesh.position.y = pickup.originalPosition.y + Math.sin(pickup.ring.userData.pulse * 0.5) * 0.5;
+                
+                // Rotate sparkles
+                pickup.mesh.children.forEach((child, idx) => {
+                    if (idx >= 2) { // Skip ring and inner ring
+                        child.rotation.y += deltaTime * 3;
+                        child.position.y = Math.sin(pickup.ring.userData.pulse * 2 + idx) * 0.3;
+                    }
+                });
+            }
+        }
+        
+        // Check collision with buildings
+        function checkBuildingCollisions() {
+            const carSize = 2; // Approximate car size
+            const minImpactSpeed = 50; // Minimum speed (km/h) to trigger collapse
+            
+            for (let i = 0; i < buildings.length; i++) {
+                const building = buildings[i];
+                
+                if (building.isCollapsing) continue; // Skip if already collapsing
+                
+                // Calculate distance from car to building center
+                const dx = carPosition.x - building.position.x;
+                const dz = carPosition.z - building.position.z;
+                const distance = Math.sqrt(dx * dx + dz * dz);
+                
+                // Check if car is within building bounds (with car size consideration)
+                const halfWidth = building.size.x / 2 + carSize;
+                const halfDepth = building.size.z / 2 + carSize;
+                
+                if (Math.abs(dx) < halfWidth && Math.abs(dz) < halfDepth) {
+                    // Check if car is at appropriate height (within building height range)
+                    const buildingBottom = building.position.y - building.size.y / 2;
+                    const buildingTop = building.position.y + building.size.y / 2;
+                    
+                    if (carPosition.y >= buildingBottom - 1 && carPosition.y <= buildingTop + 2) {
+                        // Check impact speed
+                        const speedKmh = Math.abs(carPhysics.speed) * 3.6;
+                        
+                        if (speedKmh >= minImpactSpeed) {
+                            // Great impact - trigger collapse
+                            startBuildingCollapse(building);
+                            
+                            // Apply impact to car
+                            carPhysics.speed *= 0.5; // Slow down significantly
+                            
+                            // Add some visual feedback
+                            log(`Building hit at ${speedKmh.toFixed(0)} km/h!`);
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Start building collapse animation
+        function startBuildingCollapse(building) {
+            building.isCollapsing = true;
+            building.collapseProgress = 0;
+            building.collapseStartTime = Date.now();
+            
+            // Turn off lights
+            building.lights.forEach(light => {
+                light.intensity = 0;
+            });
+            
+            // Change material to indicate damage
+            building.mesh.material.color.setHex(0x333333);
+            building.mesh.material.emissive.setHex(0x000000);
+        }
+        
+        // Update building collapse animations
+        function updateBuildingCollapses(deltaTime) {
+            for (let i = 0; i < buildings.length; i++) {
+                const building = buildings[i];
+                
+                if (!building.isCollapsing) continue;
+                
+                building.collapseProgress += deltaTime * 0.5; // Collapse speed
+                
+                if (building.collapseProgress >= 1) {
+                    building.collapseProgress = 1;
+                }
+                
+                // Animate collapse: tilt and shrink
+                const collapseAmount = building.collapseProgress;
+                
+                // Tilt building (rotate around X and Z axes)
+                building.mesh.rotation.x = Math.sin(collapseAmount * Math.PI * 2) * 0.3;
+                building.mesh.rotation.z = Math.cos(collapseAmount * Math.PI * 2) * 0.2;
+                
+                // Shrink building height
+                const newHeight = building.originalHeight * (1 - collapseAmount * 0.8);
+                building.mesh.scale.y = newHeight / building.originalHeight;
+                
+                // Lower building position as it collapses
+                const collapseY = building.originalY - (building.originalHeight / 2) * collapseAmount * 0.5;
+                building.mesh.position.y = collapseY;
+                
+                // Fade out opacity
+                building.mesh.material.opacity = 0.6 * (1 - collapseAmount);
+                
+                // Add some rotation for dramatic effect
+                building.mesh.rotation.y += deltaTime * 0.5;
+            }
+        }
+
+        function activateBoostEffects() {
+            // Activate particle system
+            particles.forEach((particle, i) => {
+                if (i < 20) { // Only use first 20 particles
+                    particle.visible = true;
+                    particle.position.set(
+                        carPosition.x + (Math.random() - 0.5) * 2,
+                        carPosition.y + Math.random() * 2,
+                        carPosition.z + (Math.random() - 0.5) * 2
+                    );
+                }
+            });
+            
+            // Camera effects
+            const cameraTarget = new THREE.Vector3(
+                carPosition.x + Math.sin(carRotation) * 10,
+                carPosition.y + 8,
+                carPosition.z + Math.cos(carRotation) * 10
+            );
+            
+            camera.position.lerp(cameraTarget, 0.3);
+        }
+
+        function updateParticles(deltaTime) {
+            particles.forEach(particle => {
+                if (particle.visible) {
+                    particle.position.y += deltaTime * 10;
+                    particle.material.opacity -= deltaTime * 2;
+                    
+                    if (particle.material.opacity <= 0) {
+                        particle.visible = false;
+                    }
+                }
+            });
+        }
+
+        function updateCheckpoints() {
+            // Update checkpoint arrow
+            updateCheckpointArrow();
+            
+            checkpoints.forEach((checkpoint, i) => {
+                // Pulse animation for banner
+                checkpoint.userData.pulse += 0.1;
+                const pulseScale = 1 + Math.sin(checkpoint.userData.pulse) * 0.1;
+                
+                // Visual indication: highlight next checkpoint
+                const isNextCheckpoint = (i === currentCheckpoint);
+                const isPassed = (i < currentCheckpoint);
+                
+                // Animate banner (first child)
+                if (checkpoint.children[0]) {
+                    checkpoint.children[0].scale.set(1, pulseScale, 1);
+                    
+                    // Highlight next checkpoint with brighter glow
+                    if (isNextCheckpoint) {
+                        checkpoint.children[0].material.emissive.setHex(0x00ffff);
+                        checkpoint.children[0].material.opacity = 1.0;
+                    } else if (isPassed) {
+                        checkpoint.children[0].material.emissive.setHex(0x001122);
+                        checkpoint.children[0].material.opacity = 0.5;
+                    } else {
+                        checkpoint.children[0].material.emissive.setHex(0x003344);
+                        checkpoint.children[0].material.opacity = 0.9;
+                    }
+                }
+                
+                // Check if car passes checkpoint (check if car is under the banner)
+                const distance = carPosition.distanceTo(checkpoint.position);
+                const heightDiff = Math.abs(carPosition.y - checkpoint.position.y);
+                
+                // Only allow hitting checkpoints in sequence
+                if (distance < 6 && heightDiff < 8 && i === currentCheckpoint) {
+                    // Hit the correct checkpoint in sequence
+                    currentCheckpoint = (currentCheckpoint + 1) % checkpoints.length;
+                    
+                    // Visual feedback - flash the banner
+                    checkpoint.children.forEach(child => {
+                        if (child.material) {
+                            child.material.emissive.setHex(0x00ffff);
+                            setTimeout(() => {
+                                if (child.material) {
+                                    child.material.emissive.setHex(0x001122);
+                                    child.material.opacity = 0.5;
+                                }
+                            }, 500);
+                        }
+                    });
+                    
+                    // Update checkpoint progress in UI
+                    updateCheckpointUI();
+                    
+                    // Check lap completion - all checkpoints hit
+                    if (currentCheckpoint === 0) {
+                        completeLap();
+                    }
+                } else if (distance < 6 && heightDiff < 8 && i !== currentCheckpoint) {
+                    // Car is near a checkpoint but it's not the next one in sequence
+                    // Could add a warning or visual feedback here
+                }
+            });
+        }
+        
+        function updateCheckpointArrow() {
+            if (!checkpointArrow || checkpoints.length === 0 || gameState !== 'playing') {
+                if (checkpointArrow) checkpointArrow.visible = false;
+                return;
+            }
+            
+            // Get the next checkpoint
+            const nextCheckpoint = checkpoints[currentCheckpoint];
+            if (!nextCheckpoint) {
+                checkpointArrow.visible = false;
+                return;
+            }
+            
+            checkpointArrow.visible = true;
+            
+            // Calculate direction from car to checkpoint
+            const direction = new THREE.Vector3(
+                nextCheckpoint.position.x - carPosition.x,
+                nextCheckpoint.position.y - carPosition.y,
+                nextCheckpoint.position.z - carPosition.z
+            );
+            
+            const distance = direction.length();
+            direction.normalize();
+            
+            // Position arrow above car
+            checkpointArrow.position.set(
+                carPosition.x,
+                carPosition.y + 3,
+                carPosition.z
+            );
+            
+            // Rotate arrow to point toward checkpoint
+            // Use lookAt to properly orient the arrow
+            const targetPoint = new THREE.Vector3(
+                carPosition.x + direction.x * 10,
+                carPosition.y + 3 + direction.y * 10,
+                carPosition.z + direction.z * 10
+            );
+            
+            // Reset rotation first
+            checkpointArrow.rotation.set(0, 0, 0);
+            
+            // Calculate rotation to point toward target
+            const angle = Math.atan2(direction.x, direction.z);
+            checkpointArrow.rotation.y = angle;
+            
+            // Also tilt arrow slightly upward if checkpoint is higher
+            if (direction.y > 0) {
+                checkpointArrow.rotation.x = -Math.asin(direction.y) * 0.5;
+            }
+            
+            // Pulse animation
+            checkpointArrow.userData.pulse += 0.1;
+            const pulseScale = 1 + Math.sin(checkpointArrow.userData.pulse) * 0.2;
+            checkpointArrow.scale.set(pulseScale, pulseScale, pulseScale);
+            
+            // Animate glow
+            if (checkpointArrow.children[2]) {
+                checkpointArrow.children[2].material.opacity = 0.3 + Math.sin(checkpointArrow.userData.pulse * 2) * 0.2;
+            }
+        }
+        
+        function updateCheckpointUI() {
+            // Update checkpoint progress display in HUD
+            const checkpointCountElement = document.getElementById('checkpoint-count');
+            if (checkpointCountElement) {
+                checkpointCountElement.textContent = `${currentCheckpoint} / ${checkpoints.length}`;
+            }
+        }
+
+        function completeLap() {
+            const currentTime = Date.now();
+            const lapTime = currentTime - lapStartTime;
+            lapTimes.push(lapTime);
+            
+            lapCount++;
+            if (lapCount > totalLaps) {
+                // Race finished!
+                finishRace();
+                return;
+            }
+            
+            // Reset checkpoint progress for new lap
+            currentCheckpoint = 0;
+            lapStartTime = currentTime;
+            
+            // Reset checkpoint visuals for new lap
+            checkpoints.forEach((checkpoint, i) => {
+                checkpoint.children.forEach(child => {
+                    if (child.material) {
+                        if (i === 0) {
+                            // First checkpoint is next
+                            child.material.emissive.setHex(0x00ffff);
+                            child.material.opacity = 1.0;
+                        } else {
+                            child.material.emissive.setHex(0x003344);
+                            child.material.opacity = 0.9;
+                        }
+                    }
+                });
+            });
+            
+            // Update UI
+            const lapCountElement = document.getElementById('lap-count');
+            if (lapCountElement) {
+                lapCountElement.textContent = `${lapCount} / ${totalLaps}`;
+            }
+            
+            updateCheckpointUI();
+        }
+
+        function finishRace() {
+            gameState = 'paused';
+            
+            // Calculate final time
+            const totalTime = Date.now() - totalStartTime;
+            
+            // Show results
+            let results = `RACE COMPLETE!\n\n`;
+            lapTimes.forEach((time, i) => {
+                const minutes = Math.floor(time / 60000);
+                const seconds = Math.floor((time % 60000) / 1000);
+                const ms = time % 1000;
+                results += `Lap ${i + 1}: ${minutes}:${seconds.toString().padStart(2, '0')}.${ms.toString().padStart(3, '0')}\n`;
+            });
+            
+            const totalMinutes = Math.floor(totalTime / 60000);
+            const totalSeconds = Math.floor((totalTime % 60000) / 1000);
+            const totalMs = totalTime % 1000;
+            results += `\nTotal: ${totalMinutes}:${totalSeconds.toString().padStart(2, '0')}.${totalMs.toString().padStart(3, '0')}`;
+            
+            alert(results);
+            
+            // Reset for next race
+            resetRace();
+        }
+
+        function resetRace() {
+            lapCount = 1;
+            lapTimes = [];
+            currentCheckpoint = 0;
+            lapStartTime = Date.now();
+            totalStartTime = Date.now();
+            gameState = 'playing';
+            
+            // Reset checkpoint visuals
+            checkpoints.forEach((checkpoint, i) => {
+                checkpoint.children.forEach(child => {
+                    if (child.material) {
+                        if (i === 0) {
+                            // First checkpoint is next
+                            child.material.emissive.setHex(0x00ffff);
+                            child.material.opacity = 1.0;
+                        } else {
+                            child.material.emissive.setHex(0x003344);
+                            child.material.opacity = 0.9;
+                        }
+                    }
+                });
+            });
+            
+            resetCar();
+            
+            const lapCountElement = document.getElementById('lap-count');
+            if (lapCountElement) {
+                lapCountElement.textContent = `${lapCount} / ${totalLaps}`;
+            }
+            
+            updateCheckpointUI();
+        }
+
+        function updateUI(deltaTime) {
+            // Update speed display
+            const speedKmh = Math.abs(carPhysics.speed) * 3.6; // Convert to km/h
+            const speedElement = document.getElementById('speed');
+            if (speedElement) {
+                speedElement.textContent = Math.floor(speedKmh);
+            }
+            
+            // Update lap time
+            currentLapTime = Date.now() - lapStartTime;
+            const minutes = Math.floor(currentLapTime / 60000);
+            const seconds = Math.floor((currentLapTime % 60000) / 1000);
+            const ms = currentLapTime % 1000;
+            const lapTimeElement = document.getElementById('lap-time');
+            if (lapTimeElement) {
+                lapTimeElement.textContent = 
+                    `${minutes}:${seconds.toString().padStart(2, '0')}.${ms.toString().padStart(3, '0')}`;
+            }
+            
+            // Update total time
+            const totalTime = Date.now() - totalStartTime;
+            const totalMinutes = Math.floor(totalTime / 60000);
+            const totalSeconds = Math.floor((totalTime % 60000) / 1000);
+            const totalMs = totalTime % 1000;
+            const totalTimeElement = document.getElementById('total-time');
+            if (totalTimeElement) {
+                totalTimeElement.textContent = 
+                    `${totalMinutes}:${totalSeconds.toString().padStart(2, '0')}.${totalMs.toString().padStart(3, '0')}`;
+            }
+            
+            // Update boost meter
+            const boostPercentage = Math.floor(boostEnergy);
+            const boostMeter = document.getElementById('boost-meter');
+            const boostText = document.getElementById('boost-text');
+            if (boostMeter) {
+                boostMeter.style.width = boostPercentage + '%';
+            }
+            if (boostText) {
+                boostText.textContent = boostPercentage > 0 ? 'READY' : 'CHARGING';
+            }
+            
+            // Update FPS
+            frameCount++;
+            fpsTime += deltaTime;
+            if (fpsTime >= 1000) {
+                fps = Math.round(frameCount / (fpsTime / 1000));
+                const fpsElement = document.getElementById('fps');
+                if (fpsElement) {
+                    fpsElement.textContent = fps;
+                }
+                frameCount = 0;
+                fpsTime = 0;
+            }
+        }
+
+        function updateCamera() {
+            // Smooth camera following
+            const targetPosition = new THREE.Vector3(
+                carPosition.x - Math.sin(carRotation) * 15,
+                carPosition.y + 8,
+                carPosition.z - Math.cos(carRotation) * 15
+            );
+            
+            camera.position.lerp(targetPosition, 0.05);
+            
+            // Look at car with slight lead
+            const lookTarget = new THREE.Vector3(
+                carPosition.x + Math.sin(carRotation) * 5,
+                carPosition.y,
+                carPosition.z + Math.cos(carRotation) * 5
+            );
+            
+            camera.lookAt(lookTarget);
+        }
+
+        function updateCarMesh() {
+            car.position.copy(carPosition);
+            car.rotation.y = carRotation;
+            
+            // Add some body roll during turns
+            const roll = (keys['KeyA'] || keys['ArrowLeft'] || keys['KeyD'] || keys['ArrowRight']) ? 
+                Math.sin(carRotation) * 0.1 * Math.abs(carPhysics.speed) / 50 : 0;
+            car.rotation.z = roll;
+        }
+
+        function animate() {
+            if (gameState !== 'playing') {
+                requestAnimationFrame(animate);
+                return;
+            }
+            
+            try {
+                const currentTime = Date.now();
+                const deltaTime = Math.min(0.1, (currentTime - lastTime) / 1000); // Cap deltaTime
+                lastTime = currentTime;
+                
+                // Update game logic
+                updateCarPhysics(deltaTime);
+                updateCarMesh();
+                updateCamera();
+                updateParticles(deltaTime);
+                updateCheckpoints();
+                updateBoostPickups(deltaTime);
+                updateBuildingCollapses(deltaTime);
+                updateUI(deltaTime);
+                
+                // Render
+                if (renderer && scene && camera) {
+                    renderer.render(scene, camera);
+                }
+                
+                // Continue animation
+                requestAnimationFrame(animate);
+            } catch (error) {
+                log('Animation error: ' + error.message);
+                console.error('Animation error:', error);
+            }
+        }
+
+        function onWindowResize() {
+            if (camera && renderer) {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        }
+
+        // Prevent context menu on right click
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        
+        // Log when script is loaded
+        log('Script loaded successfully');
+    </script>
+</body>
+</html>
